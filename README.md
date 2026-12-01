@@ -1,19 +1,16 @@
 # portfolio
 
-## Project setup
+Personal portfolio of Joshua Nweze. Vue 3 + Vite + vue-router.
+
 ```
 npm install
+npm run dev       # local dev server
+npm run build     # production build to dist/
+npm run preview   # serve the production build
 ```
 
-### Compiles and hot-reloads for development
-```
-npm run serve
-```
+All content (profile, stack, experience, projects, case study, certifications, archive) lives in
+[src/data/portfolio.js](src/data/portfolio.js). Edit that file to update the site.
 
-### Compiles and minifies for production
-```
-npm run build
-```
-
-### Customize configuration
-See [Configuration Reference](https://cli.vuejs.org/config/).
+The résumé link reads `VUE_APP_RESUME_LINK` (or any `VITE_*` variable) from `.env`, falling back to the
+Google Drive link in the data file.
