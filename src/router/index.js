@@ -1,81 +1,40 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import HomeView from '../views/HomeView.vue'
-import DefaultLayout from '../layouts/default.vue'
-import ExperienceView from '../views/ExperienceView.vue'
-import ProjectsView from '../views/ProjectsView.vue'
-import ContactView from '../views/ContactView.vue'
-import CertificationsView from '@/views/CertificationsView.vue'
+import HomeView from '@/views/HomeView.vue'
 
 const routes = [
-  {
-    path: '/',
-    component: DefaultLayout,
-    children: [
-      {
-        path: '/',
-        name: 'home',
-        component: HomeView,
-        meta: {
-          title: 'Home - Joshua Nweze'
-        }
-      },
-      {
-        path: '/experience',
-        name: 'experience',
-        component: ExperienceView,
-        meta: {
-          title: 'Experience - Joshua Nweze'
-        }
-      },
-      {
-        path: '/projects',
-        name: 'projects',
-        component: ProjectsView,
-        meta: {
-          title: 'Projects - Joshua Nweze'
-        }
-      },
-      {
-        path: '/contact',
-        name: 'contact',
-        component: ContactView,
-        meta: {
-          title: 'Contact - Joshua Nweze'
-        }
-      },
-      {
-        path: '/certifications',
-        name: 'certifications',
-        component: CertificationsView,
-        meta: {
-          title: 'Certifications - Joshua Nweze'
-        }
-      }
-    ]
-  },
-
+  { path: '/', name: 'home', component: HomeView, meta: { title: 'Joshua Nweze — Full-stack Developer' } },
   {
     path: '/archive',
     name: 'archive',
-    component: () => import(/* webpackChunkName: "archive" */ '../views/ArchiveView.vue'),
-    meta: {
-      title: 'Archive - Joshua Nweze'
-    }
+    component: () => import('@/views/ArchiveView.vue'),
+    meta: { title: 'Project Archive — Joshua Nweze' },
   },
-  
+  // Old standalone pages now live as sections on the home page.
+  { path: '/experience', redirect: { path: '/', hash: '#experience' } },
+  { path: '/projects', redirect: { path: '/', hash: '#projects' } },
+  { path: '/certifications', redirect: { path: '/', hash: '#certs' } },
+  { path: '/contact', redirect: '/' },
+  { path: '/:pathMatch(.*)*', redirect: '/' },
 ]
 
+const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
 const router = createRouter({
-  history: createWebHistory(process.env.BASE_URL),
+  history: createWebHistory(import.meta.env.BASE_URL),
   routes,
   scrollBehavior(to, from, savedPosition) {
-    return { top: 0, behavior: 'smooth' }
-  }
+    if (savedPosition) return savedPosition
+    if (to.hash) {
+      // Smooth only when moving within the same page.
+      const smooth = to.path === from.path && !reduceMotion()
+      return { el: to.hash, behavior: smooth ? 'smooth' : 'auto' }
+    }
+    return { top: 0 }
+  },
 })
 
-router.beforeEach((to, from, next) => {
-  document.title = `${to.meta.title}`
-  next()
+router.afterEach((to) => {
+  document.title = to.meta.title || 'Joshua Nweze'
 })
 
 export default router
